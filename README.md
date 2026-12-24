@@ -4,6 +4,10 @@ Check a browser answer against evidence with ValidLLP4LLM, OpenAI and local SWI-
 
 [Project page](https://bgalitsky.github.io/LLM-logical-validation-plugin/) · [Download the plugin](docs/ValidLLP4LLM_Plugin.zip?raw=true) · [Standalone HSE example](hse.pl)
 
+[![Watch the LLM logical validation plugin video on YouTube](https://i.ytimg.com/vi/zSQJWtibhpk/hqdefault.jpg)](https://youtu.be/zSQJWtibhpk)
+
+[Watch the video on YouTube](https://youtu.be/zSQJWtibhpk)
+
 Select an answer in Chrome or Edge and paste source excerpts. OpenAI converts the claims and evidence into structured rules. The local interpreter evaluates each claim and its opposite. OpenAI receives both proof traces and proposes an answer for you to review.
 
 | HSE demonstration | Result |
