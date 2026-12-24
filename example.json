@@ -1,0 +1,86 @@
+{
+  "question": "What are the new requirements in publications in 2027 in Higher School of Economics in Russia concerning Dr Sci in Computing",
+  "answer": "Starting January 1, 2027, the HSE University Dissertation Council in Computer Science is introducing a major new publication rule: mandatory participation with presentations in the main program of CORE Level A or A* conferences.",
+  "evidence": "User-supplied case assumptions, paraphrased for this test.\nA DSc applicant with 10 qualifying journal publications and 0 CORE A/A* talks passes in the supplied 2027 case.\nOne eligible DSc applicant with zero talks disproves a universal DSc talk requirement.\nThe HSE CS CORE A/A* main-program talk mandate applies to Candidate Route 2 from January 1, 2027.\nThe HSE CS CORE A/A* main-program talk mandate applies to Candidate Route 3 from January 1, 2027.",
+  "plan": {
+    "claims": [
+      {
+        "scope": "hse_cs_doctor_sci",
+        "day": 20270101,
+        "fragment": "Starting January 1, 2027, the HSE University Dissertation Council in Computer Science is introducing a major new publication rule: mandatory participation with presentations in the main program of CORE Level A or A* conferences.",
+        "meaning": "DSc applicants must present a CORE A/A* main-program talk.",
+        "target": {
+          "key": "core_a_or_astar_main_talk_required",
+          "sign": "yes"
+        }
+      },
+      {
+        "scope": "hse_cs_candidate_r2",
+        "day": 20270101,
+        "fragment": "Starting January 1, 2027, the HSE University Dissertation Council in Computer Science is introducing a major new publication rule: mandatory participation with presentations in the main program of CORE Level A or A* conferences.",
+        "meaning": "Scope check \u2022 Candidate route 2 requires a talk.",
+        "target": {
+          "key": "core_a_or_astar_main_talk_required",
+          "sign": "yes"
+        }
+      },
+      {
+        "scope": "hse_cs_candidate_r3",
+        "day": 20270101,
+        "fragment": "Starting January 1, 2027, the HSE University Dissertation Council in Computer Science is introducing a major new publication rule: mandatory participation with presentations in the main program of CORE Level A or A* conferences.",
+        "meaning": "Scope check \u2022 Candidate route 3 requires a talk.",
+        "target": {
+          "key": "core_a_or_astar_main_talk_required",
+          "sign": "yes"
+        }
+      }
+    ],
+    "clauses": [
+      {
+        "scope": "hse_cs_doctor_sci",
+        "day": 20270101,
+        "quote": "A DSc applicant with 10 qualifying journal publications and 0 CORE A/A* talks passes in the supplied 2027 case.",
+        "head": {
+          "key": "eligible_with_zero_talks",
+          "sign": "yes"
+        },
+        "body": []
+      },
+      {
+        "scope": "hse_cs_doctor_sci",
+        "day": 20270101,
+        "quote": "One eligible DSc applicant with zero talks disproves a universal DSc talk requirement.",
+        "head": {
+          "key": "core_a_or_astar_main_talk_required",
+          "sign": "no"
+        },
+        "body": [
+          {
+            "key": "eligible_with_zero_talks",
+            "sign": "yes"
+          }
+        ]
+      },
+      {
+        "scope": "hse_cs_candidate_r2",
+        "day": 20270101,
+        "quote": "The HSE CS CORE A/A* main-program talk mandate applies to Candidate Route 2 from January 1, 2027.",
+        "head": {
+          "key": "core_a_or_astar_main_talk_required",
+          "sign": "yes"
+        },
+        "body": []
+      },
+      {
+        "scope": "hse_cs_candidate_r3",
+        "day": 20270101,
+        "quote": "The HSE CS CORE A/A* main-program talk mandate applies to Candidate Route 3 from January 1, 2027.",
+        "head": {
+          "key": "core_a_or_astar_main_talk_required",
+          "sign": "yes"
+        },
+        "body": []
+      }
+    ]
+  }
+}

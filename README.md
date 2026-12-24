@@ -1,2 +1,44 @@
-# LLM-logical-validation-plugin
-LLM logical validation plugin for Chrome and Edge. Check answers against evidence with ValidLLP4LLM, SWI-Prolog and OpenAI.
+# LLM logical validation plugin
+
+Check a browser answer against evidence with ValidLLP4LLM, OpenAI and local SWI-Prolog. Inspect the proof behind each suggested correction.
+
+[Project page](https://bgalitsky.github.io/LLM-logical-validation-plugin/) · [Download the plugin](docs/ValidLLP4LLM_Plugin.zip?raw=true) · [Standalone HSE example](hse.pl)
+
+Select an answer in Chrome or Edge and paste source excerpts. OpenAI converts the claims and evidence into structured rules. The local interpreter evaluates each claim and its opposite. OpenAI receives both proof traces and proposes an answer for you to review.
+
+| HSE demonstration | Result |
+| --- | --- |
+| Universal DSc talk requirement | Refuted by a zero-talk witness |
+| Candidate routes 2 and 3 | Supported separately |
+| DSc without the witness | Unknown |
+
+These results use the bundled assumptions. They do not establish university policy.
+
+## Windows quick start
+
+1. Extract the whole ZIP. Install Python 3.10+ and SWI-Prolog 9.x (including library(http/json)). No pip dependencies. If SWI is outside PATH and C:\Program Files\swipl\bin, set the environment variable SWIPL to the full path of swipl.exe.
+2. Double-click Start.cmd. Enter your OpenAI API key at the hidden prompt, or press Enter for offline use. Keep the console open. The short-lived pairing code printed here is separate from the API key.
+3. In chrome://extensions or edge://extensions enable Developer mode, select Load unpacked and choose the extension subfolder containing manifest.json. Pin ValidLLP4LLM.
+4. On an ordinary webpage select the answer paragraph, then click the extension. Paste the pairing code in the opened tab. A server restart changes this code. Restricted pages may require manual paste.
+5. Click Offline demo first. Its fixed example runs real SWI with a prepared plan and prepared review. Expect claim 1 refuted and two supported controls. Click Copy demo inputs to editor then Validate for a live, billable run with both OpenAI calls. Outputs may differ. To switch from offline-only to live, restart with a key and enter the new pairing code.
+6. For your own validation check the question (Google q parameter when available), trim the answer, and paste reliable independent source excerpts into Evidence. Include headings, dates, exclusions and degree routes. URLs alone are not fetched. Click Validate. Expand the labels and compare the clauses to their sources before using the suggested replacement. The extension does not post to Google or change an existing chat.
+
+On Linux or macOS run python3 server.py. OPENAI_API_KEY skips the prompt. OPENAI_MODEL overrides gpt-4.1-mini and must support strict JSON schemas on the Responses API. In Windows Command Prompt use set "OPENAI_MODEL=your-model" before running Start.cmd from that same shell. Stop with Ctrl+C.
+
+## What the proof means
+
+The first Responses call creates a restricted labeled logic program as JSON. Python checks the atom grammar, exact evidence substrings, dates, fragments and size limits, then emits a standalone .pl with a fixed interpreter. Model text never runs as arbitrary Prolog. Facts and positive Horn rules use prop(Scope,Day,Sign,Key). Every premise shares its rule's scope and date. Day 0 means timeless and matches only day 0. Dates are query snapshots, not interval inference. Rules and facts receive source IDs in clause order. The interpreter is adapted from your llp_labeled_lp.pl with the module wrapper and original demo removed. It uses prove/3 in the hybrid profile, combine_labels/4 and blocked/4. The generated subset uses explicit opposite signs, no default negation, and no priority-based resolution. Unit weights are neutral bookkeeping, not factual confidence.
+
+The solver finds the first proof for each sign. Support alone yields supported, opposition alone refuted, both conflict, neither unknown. The second call receives input, clauses, labels and verdicts and proposes a review. A refutation triggers correction, otherwise any conflict or unknown requires review. A supported result covers only the extracted claims. Neither exact-quote checks nor formal proofs guarantee a faithful translation or complete sources. If review fails you can still save the proof. Save audit JSON includes the input text, source mapping, review and code. Save Prolog exports executable code without raw quotes.
+
+The HSE example tests one paragraph only. It assumes the supplied eligible zero-talk witness and route rules. It does not establish actual HSE policy, derive eligibility from a full dossier, or verify the remaining Google paragraphs. The two Candidate controls are auxiliary queries. Removing the witness leaves DSc unknown even with both Candidate rules present.
+
+## Local checks
+
+- Run swipl -q -s hse.pl for the standalone JSON proof. To explore interactively, consult [hse]. then call run_validation. in SWI.
+- Run python validator.py to regenerate hse.pl from example.json.
+- Run python -m unittest -v to test the solver, compilation and simulated OpenAI HTTP round trip.
+
+## Data handling
+
+The service listens only on 127.0.0.1 port 8765. Keep the pairing code private. The browser uses session storage for pairing and temporary page transfer. Capture occurs on click only. Without a selection the first 12,000 characters of the main page or body are offered for editing. Review text for private information. Live mode sends question, answer and evidence to OpenAI, then includes them again with the audit for review (store=false). Standard API provider data policies still apply. The local service uses temporary files and an eight-second solver timeout. Downloaded reports persist until you remove them.

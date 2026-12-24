@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>ValidLLP4LLM • Audit</title>
+<link rel="stylesheet" href="style.css">
+<header><strong>ValidLLP4LLM</strong> &nbsp; / &nbsp; Logical validation</header>
+<main>
+<section>
+<h1>Check an answer</h1>
+<p id="note">Paste the answer and separate evidence.</p>
+<label>Local pairing code<input id="token" type="password" placeholder="From the server window"></label>
+<label>Question<textarea id="question" maxlength="2500" rows="2"></textarea></label>
+<label>Answer under review<textarea id="answer" maxlength="12000" rows="7"></textarea></label>
+<label>Independent evidence<textarea id="evidence" maxlength="40000" rows="6" placeholder="Paste source excerpts, ideally with titles and URLs. Without evidence, claims remain unknown."></textarea></label>
+<p>Validate sends these three text fields to OpenAI through the local service. Remove private information first. Offline demo uses only the bundled HSE case.</p>
+<button id="live">Validate</button> <button class="light" id="demo">Offline demo</button>
+<p role="status" id="status"></p>
+</section>
+<section>
+<h2 id="decision">Proof &amp; review</h2>
+<p id="hint">The solver checks both sides of each claim. Expand a result to inspect the labels and evidence.</p>
+<div id="rows"></div>
+<div id="result" hidden>
+<button class="light" id="load" hidden>Copy demo inputs to editor</button><h3>Suggested answer</h3><div id="review"></div>
+<p id="why"></p>
+<details><summary>Evidence and generated clauses</summary><pre id="sources"></pre></details>
+<button id="pl">Save Prolog</button> <button class="light" id="json">Save audit JSON</button>
+</div>
+</section></main><script src="audit.js"></script></html>

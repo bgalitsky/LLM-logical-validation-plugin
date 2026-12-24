@@ -1,0 +1,60 @@
+const el=id=>document.getElementById(id);
+let audit;
+(async()=>{
+ const id=location.hash.slice(1);
+ const data=await chrome.storage.session.get(['token',id]);
+ el('token').value=data.token||'';
+ if(data[id] && id!=='token'){
+   for(const k of ['question','answer']) el(k).value=data[id][k];
+   el('note').textContent=data[id].note;
+   await chrome.storage.session.remove(id);
+ }
+})();
+function render(r){
+ audit=r;
+ el("load").hidden=r.mode!=="offline fixture";
+ el('decision').textContent={correct:'Correction needed',supported:'Extracted claims supported',review:'Further review needed'}[r.decision];
+ el('hint').textContent=r.mode+' • Conditional on the extracted claims and premises. '+(r.mode==='offline fixture'?'This test ignores the editor. Claim 1 checks the answer. Claims 2 and 3 are scope controls.':'');
+ for(const row of r.proofs){
+   const c=r.plan.claims[row.id-1], d=document.createElement('details'), s=document.createElement('summary'), p=document.createElement('pre');
+   s.className=row.status;
+   s.textContent=row.id+' · '+row.status.toUpperCase()+' · '+c.meaning;
+   p.textContent=c.fragment+'\n\n'+c.scope+' / '+c.day+' / '+c.target.sign+' '+c.target.key+'\n\nSupport: '+(row.support||'none')+'\nOpposition: '+(row.opposition||'none');
+   d.append(s,p);el('rows').append(d);
+ }
+ el('review').textContent=r.review.answer;
+ el('why').textContent=r.review.explanation;
+ el('sources').textContent=r.plan.clauses.map((c,i)=>'s'+(i+1)+' · '+c.quote+'\n'+JSON.stringify(c,null,2)).join('\n\n')||'No evidence clauses.';
+ el('result').hidden=false;
+}
+async function run(demo){
+ const token=el('token').value.trim();
+ if(!token){el('status').textContent='Enter the local pairing code.';return;}
+ el('rows').replaceChildren();el('result').hidden=true;
+ el('live').disabled=el('demo').disabled=true;
+ el('decision').textContent='Proof & review';
+ el('hint').textContent='';
+ el('status').textContent=demo?'Running SWI-Prolog…':'Formalizing, running SWI-Prolog and reviewing…';
+ try{
+   const data=demo?{demo:true}:Object.fromEntries(['question','answer','evidence'].map(k=>[k,el(k).value]));
+   const response=await fetch('http://127.0.0.1:8765/validate',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(data)});
+   const r=await response.json();
+   if(!response.ok)throw Error(r.error);
+   await chrome.storage.session.set({token});
+   render(r);el('status').textContent='Finished. Results refer to the submitted snapshot.';
+ }catch(e){el('status').textContent=e.message==='Failed to fetch'?'Cannot reach local service. Start server.py and check browser permissions.':e.message;}
+ finally{el('live').disabled=el('demo').disabled=false;}
+}
+function save(ext,content){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'text/plain'}));
+ a.download='validation.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+}
+el('live').onclick=()=>run(false);
+el('demo').onclick=()=>run(true);
+el('pl').onclick=()=>save('pl',audit.prolog);
+el('json').onclick=()=>save('json',JSON.stringify(audit,null,2));
+el('load').onclick=()=>{
+ if(['answer','question','evidence'].some(k=>el(k).value) && !confirm('Replace the three editor fields with the HSE example?'))return;
+ for(const k of ['answer','question','evidence'])el(k).value=audit.inputs[k];
+ el('note').textContent='HSE case assumptions • Validate runs both OpenAI calls. Generated clauses can vary.';
+};

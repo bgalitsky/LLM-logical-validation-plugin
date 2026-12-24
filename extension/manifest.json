@@ -1,0 +1,8 @@
+{
+ "manifest_version":3,"name":"ValidLLP4LLM | Logical validation","version":"1.0.0",
+ "description":"Audit a selected answer against evidence with a local SWI-Prolog interpreter.",
+ "permissions":["activeTab","scripting","storage"],
+ "host_permissions":["http://127.0.0.1/*"],
+ "action":{"default_title":"Validate this answer"},
+ "background":{"service_worker":"capture.js"}
+}

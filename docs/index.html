@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLM logical validation plugin</title>
+<meta name="description" content="Check answers against evidence in Chrome and Edge with ValidLLP4LLM and SWI-Prolog. Explore a degree-scope error and its proof.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f8f3;color:#102f30;font:17px/1.55 system-ui,sans-serif}
+main,nav,footer{max-width:1180px;margin:auto;padding:0 5%}nav,footer{display:flex;align-items:center;justify-content:space-between;padding-block:25px;font-size:15px}nav strong{font-size:19px;letter-spacing:-.6px}a{color:#116150;text-underline-offset:4px}nav b{background:#173e38;color:#d4f577;padding:5px 9px;border-radius:9px;margin-right:8px}
+header{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center;padding:7vh 0 9vh;border-top:1px solid #d2dbd3}
+h1,h2,h3{line-height:1.05;letter-spacing:-.045em}h1{font-size:clamp(45px,5.6vw,76px);margin:18px 0}h2{font-size:36px;margin:0 0 25px}h3{font-size:23px}
+p{color:#486260}small,summary,.tag{font:600 12px/1.6 ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase}
+.links{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:26px 0;font-size:15px;font-weight:650}
+.primary{background:#145446;color:white;text-decoration:none;padding:14px 19px;border-radius:9px}.primary:hover{background:#0a392f}
+aside{background:#103633;color:white;border-radius:20px;padding:clamp(20px,3vw,40px);box-shadow:0 14px 25px #173e3814}
+aside p{color:#d3e4dd;font-size:15px}aside small,.tag{color:#ceef92}blockquote{font-size:23px;line-height:1.35;margin:20px 0}label{display:flex;gap:10px;align-items:center;font-size:15px;cursor:pointer;padding-block:14px;border-block:1px solid #41615b}input{width:20px;height:20px;accent-color:#cbed7f}output{display:block;margin-top:22px;font-weight:bold;color:#ffb098;font-size:22px}
+section{border-top:1px solid #cdd8d0;padding:42px 0}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}.steps p,li{font-size:16px}li{padding:6px}code{overflow-wrap:anywhere;background:#e4ece6;padding:2px 5px}footer{border-top:1px solid #cdd8d0;gap:12px;flex-wrap:wrap}
+@media(max-width:800px){header,.steps{display:block}aside{margin-top:32px}header{padding:38px 0}nav{font-size:13px}.steps article{margin-bottom:30px}}
+</style></head><body>
+<nav><strong><b>⊢</b> ValidLLP4LLM</strong><a href="https://github.com/bgalitsky/LLM-logical-validation-plugin">GitHub ↗</a></nav>
+<main><header><div><small>Chrome &amp; Edge · Version 1.0.0</small>
+<h1>LLM logical validation plugin</h1>
+<p>Select an answer, add source excerpts and inspect the logic behind each claim. SWI-Prolog checks the evidence locally before OpenAI suggests a correction.</p>
+<div class="links"><a class="primary" href="ValidLLP4LLM_Plugin.zip" download>Download plugin ↓</a><a href="#install">Installation</a></div>
+<small>Python 3.10+ &nbsp; / &nbsp; SWI-Prolog 9.x</small></div>
+<aside><small>Interactive example &nbsp; / &nbsp; HSE 2027</small>
+<blockquote>“Every DSc applicant must give a CORE A or A* main-program talk.”</blockquote>
+<p>The example includes a talk requirement for Candidate routes 2 and 3. Does it apply to DSc applicants too?</p>
+<label><input type="checkbox" id="witness" checked>Include an eligible DSc applicant with zero talks</label>
+<div aria-live="polite"><output id="verdict">Refuted</output><p id="why">One eligible applicant with zero talks disproves the universal DSc requirement.</p></div>
+<p>This illustration uses the bundled case assumptions. Run the Prolog file to reproduce the proof. Consult HSE for actual policy.</p></aside></header>
+<section><h2>How the check works</h2><div class="steps">
+<article><small>01 / Formalize</small><h3>Separate claims from sources</h3><p>OpenAI converts the answer and independent evidence into claims and rules with explicit scopes, dates and quotations.</p></article>
+<article><small>02 / Prove</small><h3>Check both sides</h3><p>Local SWI-Prolog searches for support and opposition. A claim can be supported, refuted, disputed by conflicting proofs or left unknown.</p></article>
+<article><small>03 / Review</small><h3>Inspect the correction</h3><p>OpenAI reviews the proofs. Compare the suggested answer with its sources, then save the Prolog program or the full JSON audit.</p></article>
+</div></section>
+<section id="install"><h2>Run your first check</h2><ol>
+<li>Install <a href="https://www.python.org/downloads/">Python</a> and <a href="https://www.swi-prolog.org/download/stable">SWI-Prolog</a>. Download and extract the plugin ZIP.</li>
+<li>On Windows run <code>Start.cmd</code>. On macOS or Linux run <code>python3 server.py</code>. Press Enter for offline mode or enter your OpenAI API key for live checks.</li>
+<li>Open <code>chrome://extensions</code> or <code>edge://extensions</code>. Enable Developer mode, choose Load unpacked and select the <code>extension</code> folder.</li>
+<li>Select text on a webpage, click the plugin and enter the local pairing code from the terminal. Choose <strong>Offline demo</strong> to try the HSE example.</li></ol>
+<p>Live checks send the question, answer and evidence to OpenAI, followed by the audit for review. Remove sensitive information first. Check the translation of each source before relying on a proof.</p>
+<a href="hse.pl" download>Download the standalone HSE proof ↓</a></section></main>
+<footer><span>ValidLLP4LLM · Boris Galitsky</span><a href="https://github.com/bgalitsky/LLM-logical-validation-plugin#readme">Source and documentation ↗</a></footer>
+<script>
+const witness=document.querySelector('#witness');
+function update(){
+ const out=document.querySelector('#verdict');
+ out.textContent=witness.checked?'Refuted':'Unknown';
+ out.style.color=witness.checked?'#ffb098':'#f7d783';
+ document.querySelector('#why').textContent=witness.checked?'One eligible applicant with zero talks disproves the universal DSc requirement.':'The Candidate rules apply to a different degree. Without the witness, neither side of the DSc claim has a proof.';
+}
+witness.onchange=update;update();
+</script></body></html>
