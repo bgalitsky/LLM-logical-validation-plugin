@@ -1,0 +1,8 @@
+{
+ "manifest_version":3,"name":"ValidLLP4LLM | Knowledge Trail","version":"2.1.0",
+ "description":"Audit a selected answer against evidence with Knowledge Trail and server-side SWI-Prolog.",
+ "permissions":["activeTab","scripting","storage","contextMenus"],
+ "host_permissions":["https://app.knowledge-trail.com/*"],
+ "action":{"default_title":"Validate this answer"},
+ "background":{"service_worker":"capture.js"}
+}

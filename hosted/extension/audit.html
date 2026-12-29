@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>ValidLLP4LLM • Audit</title>
+<link rel="stylesheet" href="style.css">
+<header><strong>ValidLLP4LLM</strong> &nbsp; / &nbsp; Knowledge Trail · Hosted validation · 2.1.0</header>
+<main>
+<section>
+<h1>Check an answer</h1>
+<p id="note">Paste the answer and separate evidence.</p>
+<details><summary>Wrong question or answer?</summary>Select the question on the original page, right-click and choose ValidLLP4LLM → 1. Remember selected question. On the same page, select the reply, right-click and choose 2. Check selected answer within 10 minutes. Review both fields and links before submitting.</details>
+<label>Personal access token<input id="token" type="password" placeholder="Issued by your administrator"></label><button class="light" id="forget">Forget token</button>
+<label>Question<textarea id="question" maxlength="2500" rows="2"></textarea></label>
+<label>Answer under review<textarea id="answer" maxlength="12000" rows="7"></textarea></label>
+<button class="light" id="swap">Swap question and answer</button>
+<label>Additional evidence (optional)<textarea id="evidence" maxlength="40000" rows="6" placeholder="Paste source excerpts, ideally with titles and URLs. Include section headings and dates."></textarea></label>
+<label><input style="width:auto;display:inline" type="checkbox" id="auto" checked> Retrieve public evidence</label>
+<label>Candidate links from the page (edit before sending)<textarea rows="3" id="links" placeholder="Optional HTTPS links, one per line. Search can find other sources."></textarea></label>
+<p>Validate sends your text to app.knowledge-trail.com/validllp/ and OpenAI. Your token is remembered for this browser session. Retrieval can also send candidate links and trigger web searches or contact HSE directly. Links may include unrelated results. Review them first. Search can cost extra. Remove private information first. Server demo uses only the bundled HSE case.</p>
+<button id="live">Validate</button> <button class="light" id="demo">Server demo</button>
+<p role="status" id="status"></p>
+</section>
+<section>
+<h2 id="decision">Proof &amp; review</h2>
+<p id="hint">The solver checks both sides of each claim. Expand a result to inspect the labels and evidence.</p>
+<div id="research"></div><div id="rows"></div>
+<div id="result" hidden>
+<button class="light" id="load" hidden>Copy demo inputs to editor</button><h3>Suggested answer</h3><div id="review"></div>
+<p id="why"></p>
+<details><summary>Evidence and generated clauses</summary><pre id="sources"></pre></details>
+<button id="pl">Save Prolog</button> <button class="light" id="json">Save audit JSON</button>
+</div>
+</section></main><script src="audit.js"></script></html>

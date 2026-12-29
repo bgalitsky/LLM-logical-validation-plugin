@@ -87,7 +87,51 @@ def context(c):
 def term(lit):
     check(lit['sign'] in ('yes','no'),'Invalid polarity')
     return lit['sign']+','+atom(lit['key'])
+
+# ValidLLP4LLM atom adapter v1
+def _safe_program_plan(plan):
+    """Intern noncanonical identifiers. Keep exact equality and original audit fields."""
+    import copy, logging
+    work=copy.deepcopy(plan)
+    fields=[]
+    def add(item,field,where):
+        value=item[field]
+        check(isinstance(value,str) and value.strip() and len(value)<=4096,
+              'Invalid atom: empty or oversized identifier at '+where)
+        # No control characters, directives or comment syntax in identifiers.
+        check(value.isprintable() and not any(s in value for s in (':-', '?-', '/*','*/','\x00')),
+              'Invalid atom: forbidden identifier at '+where)
+        fields.append((item,field,where,value))
+    for i,c in enumerate(work['claims'],1):
+        add(c,'scope',f'claim[{i}].scope')
+        add(c['target'],'key',f'claim[{i}].target')
+    for i,c in enumerate(work['clauses'],1):
+        add(c,'scope',f'clause[{i}].scope')
+        add(c['head'],'key',f'clause[{i}].head')
+        for j,premise in enumerate(c['body'],1):
+            add(premise,'key',f'clause[{i}].body[{j}]')
+    reserved={v for _,_,_,v in fields if re.fullmatch('[a-z][a-z0-9_]{0,79}',v)}
+    aliases={}
+    serial=0
+    for obj,field,where,value in fields:
+        if value in reserved:
+            continue
+        if value not in aliases:
+            while True:
+                serial+=1
+                name=f'llp_symbol_{serial}'
+                if name not in reserved:break
+            aliases[value]=name
+            logging.getLogger('uvicorn.error').info(
+                'LLP atom encoded field=%s length=%d alias=%s',where,len(value),name)
+        obj[field]=aliases[value]
+    return work,{v:k for k,v in aliases.items()}
+
 def compile_plan(plan,data):
+    compiled,_=_safe_program_plan(plan)
+    return _compile_program(compiled,data)
+
+def _compile_program(plan,data):
     claims,clauses=plan['claims'],plan['clauses']
     check(1<=len(claims)<=24 and len(clauses)<=80,'Select a shorter answer with 1–24 claims.')
     lines=[(ROOT/'engine.pl').read_text(encoding='utf8')]
@@ -136,7 +180,8 @@ def validate(data,demo=False,api=ask):
         plan=api(EXTRACT+(HSE_PROMPT if verified else ''),data,plan_schema)
         if verified:
             hse_rules(plan)
-    code=compile_plan(plan,data)
+    compiled,aliases=_safe_program_plan(plan)
+    code=_compile_program(compiled,data)
     rows=solve(code,len(plan['claims']))
     statuses={r['status'] for r in rows}
     decision=('correct' if 'refuted' in statuses else 'supported' if statuses=={'supported'} else 'review')
@@ -150,7 +195,7 @@ def validate(data,demo=False,api=ask):
             result['review']=api(REVIEW,result,review_schema)
         except Exception as e:
             result['review']=dict(answer='Review unavailable. See the proof below.',explanation=str(e)[:300])
-    return dict(result,prolog=code)
+    return dict(result,prolog=code,atom_aliases=aliases)
 
 if __name__=='__main__':
     out=validate({},True)

@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Restart the installed service only. Safe to run from any directory.
+set -euo pipefail
+unit=validllp.service
+health=http://127.0.0.1:18765/validllp/health
+if (( $# )); then echo 'Usage: ./restart' >&2; exit 2; fi
+for cmd in systemctl curl python3; do
+    command -v "$cmd" >/dev/null || { echo "Missing $cmd" >&2; exit 1; }
+done
+admin=()
+if (( EUID != 0 )); then admin=(sudo); fi
+diagnostics() {
+    echo "Restart failed. Check: sudo journalctl -u $unit -n 40 --no-pager" >&2
+    systemctl show "$unit" --property=ActiveState,SubState,Result --no-pager >&2 || true
+    exit 1
+}
+echo "Restarting $unit ..."
+"${admin[@]}" systemctl restart "$unit" || diagnostics
+for ((i=0; i<30; i++)); do
+    if systemctl is-failed --quiet "$unit"; then diagnostics; fi
+    if systemctl is-active --quiet "$unit" &&
+       summary=$(curl --noproxy '*' -fs --connect-timeout 1 --max-time 2 "$health" |
+       python3 -I -c '
+import json,sys
+try:
+    r=json.load(sys.stdin)
+    if not isinstance(r,dict) or r.get("status")!="ok" or not r.get("version"):
+        sys.exit(1)
+    mode="API key configured" if r.get("live_configured") is True else "demo only"
+    print("ValidLLP4LLM {} ready ({})".format(r["version"],mode))
+except (ValueError,TypeError):
+    sys.exit(1)
+'); then
+        echo "$summary"
+        exit 0
+    fi
+    sleep 1
+done
+diagnostics

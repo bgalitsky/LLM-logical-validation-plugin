@@ -1,0 +1,29 @@
+[Unit]
+Description=Knowledge Trail hosted logical validation
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=validllp
+Group=validllp
+WorkingDirectory=/opt/validllp
+EnvironmentFile=/etc/validllp/server.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/validllp/venv/bin/python -m uvicorn hosted.api:app --host 127.0.0.1 --port 18765 --workers 1 --no-access-log --no-proxy-headers
+Restart=on-failure
+RestartSec=5
+StateDirectory=validllp
+StateDirectoryMode=0700
+UMask=0077
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateDevices=true
+RestrictSUIDSGID=true
+MemoryMax=1G
+TasksMax=96
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

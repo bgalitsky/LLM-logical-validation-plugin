@@ -1,12 +1,33 @@
 # LLM logical validation plugin
 
-Check a browser answer against evidence with ValidLLP4LLM, OpenAI and local SWI-Prolog. Inspect the proof behind each suggested correction.
+Check a browser answer against evidence with ValidLLP4LLM, OpenAI and SWI-Prolog. Inspect the proof behind each suggested correction.
 
-[Project page](https://bgalitsky.github.io/LLM-logical-validation-plugin/) · [Download the plugin](docs/ValidLLP4LLM_Plugin.zip?raw=true) · [Standalone HSE example](hse.pl)
+[Project page](https://bgalitsky.github.io/LLM-logical-validation-plugin/) · [Download the local edition](docs/ValidLLP4LLM_Plugin.zip?raw=true) · [Standalone HSE example](hse.pl)
 
 [![Watch the LLM logical validation plugin video on YouTube](https://i.ytimg.com/vi/zSQJWtibhpk/hqdefault.jpg)](https://youtu.be/zSQJWtibhpk)
 
 [Watch the video on YouTube](https://youtu.be/zSQJWtibhpk)
+
+## Hosted edition 2.1.0
+
+[Download the hosted extension](docs/ValidLLP4LLM_Hosted_2.1.0.zip?raw=true) · [Server setup](hosted/DEPLOY.md) · [Restart script](restart)
+
+The hosted extension sends submitted checks to Knowledge Trail. Users need a personal validator token from the administrator. The server handles evidence retrieval, model calls, labeled Prolog execution and review. Keep the OpenAI key on the server.
+
+1. Extract the hosted ZIP and load the folder containing manifest.json in Chrome or Edge using Developer mode.
+2. Select a question or answer and click the extension. With no selection, it tries the latest visible turn. Check both fields and remove unrelated links.
+3. If detection misses the turn, right-click selected text and choose **Remember selected question**. Within ten minutes choose **Check selected answer** on the same page.
+4. Enter the personal access token. Use **Server demo** for the bundled HSE case or **Validate** to submit the reviewed fields.
+
+Capture includes layout heuristics for ChatGPT, Qwen, DeepSeek, Google Search, Gemini, GigaChat, Claude, Copilot, Perplexity, Grok and Alice. Layouts change. Review the extraction even when it looks complete.
+
+### Restart an installed server
+
+Run `./restart` in the repository or extracted server folder. If your download lost executable permissions, use `bash restart`. The script restarts only validllp.service and waits for its local JSON health response. It works with the existing 2.0.0 installation. It does not copy edits from the working directory. To deploy updated code, follow the [deployment guide](hosted/DEPLOY.md).
+
+### Local edition 1.1.0
+
+The original desktop package below runs on the user's computer with a local pairing code. Use the hosted ZIP above for multi-site capture and server accounts.
 
 Select an answer in Chrome or Edge and review detected citation links. Add source excerpts if needed. OpenAI converts the claims and evidence into structured rules. The local interpreter evaluates each claim and its opposite. OpenAI receives both proof traces and proposes an answer for you to review.
 
@@ -18,7 +39,7 @@ Select an answer in Chrome or Edge and review detected citation links. Add sourc
 
 These results use the bundled assumptions. They do not establish university policy.
 
-## Version 1.1.0 · Citation retrieval
+## Citation retrieval
 
 The default API model is `gpt-6.2-sol`. To upgrade, extract the new ZIP, stop the previous server, start the new server, and reload the extension from the new extension directory. Clear any old OPENAI_MODEL override to use the default. Check the model printed in the console.
 
@@ -52,12 +73,8 @@ The offline HSE example tests one paragraph only. It assumes the supplied eligib
 
 - Run swipl -q -s hse.pl for the standalone JSON proof. To explore interactively, consult [hse]. then call run_validation. in SWI.
 - Run python validator.py to regenerate hse.pl from example.json.
-- Run python -m unittest -v to test the solver, compilation and simulated OpenAI HTTP round trip.
+- Run python -m unittest test_validation test_sources -v to test the solver, compilation and simulated OpenAI HTTP round trip.
 
-## Production deployment
-
-Version 1.1 still requires the local process. It can remain running for the browser session. For a public product, deploy a separate authenticated HTTPS API with server-managed keys, scoped user sessions, per-user quotas, rate limits, isolated SWI workers and temporary data deletion. Change the extension permissions and API endpoint to that host. GitHub Pages serves the installer and documentation only. Never expose this localhost development server directly to the internet. No hosted service is included.
-
-## Data handling
+## Local edition data handling
 
 The service listens only on 127.0.0.1 port 8765. Keep the pairing code private. The browser uses session storage for pairing and temporary page transfer. Capture occurs on click only. Without a selection the first 12,000 characters of the main page or body are offered for editing. Review text for private information. Live mode sends question, answer and evidence to OpenAI, then includes them again with the audit for review (store=false). Standard API provider data policies still apply. The local service uses temporary files and an eight-second solver timeout. Downloaded reports persist until you remove them.

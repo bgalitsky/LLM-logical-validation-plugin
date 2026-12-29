@@ -17,11 +17,11 @@ section{border-top:1px solid #cdd8d0;padding:42px 0}.steps{display:grid;grid-tem
 @media(max-width:800px){header,.steps{display:block}aside{margin-top:32px}header{padding:38px 0}nav{font-size:13px}.steps article{margin-bottom:30px}}
 </style></head><body>
 <nav><strong><b>⊢</b> ValidLLP4LLM</strong><a href="https://github.com/bgalitsky/LLM-logical-validation-plugin">GitHub ↗</a></nav>
-<main><header><div><small>Chrome &amp; Edge · Version 1.1.0</small>
+<main><header><div><small>Chrome &amp; Edge · Hosted 2.1.0</small>
 <h1>LLM logical validation plugin</h1>
-<p>Select an answer, review detected source links and inspect the logic behind each claim. SWI-Prolog checks the evidence locally before OpenAI suggests a correction.</p>
-<div class="links"><a class="primary" href="ValidLLP4LLM_Plugin.zip" download>Download plugin ↓</a><a href="#install">Installation</a></div>
-<small>Python 3.10+ &nbsp; / &nbsp; SWI-Prolog 9.x</small></div>
+<p>Select an answer, review detected source links and inspect the logic behind each claim. SWI-Prolog checks the formalized evidence on the server before OpenAI suggests a correction.</p>
+<div class="links"><a class="primary" href="ValidLLP4LLM_Hosted_2.1.0.zip" download>Download hosted plugin ↓</a><a href="#install">Installation</a></div>
+<small>Knowledge Trail access token required</small></div>
 <aside><small>Interactive example &nbsp; / &nbsp; HSE 2027</small>
 <blockquote>“Every DSc applicant must give a CORE A or A* main-program talk.”</blockquote>
 <p>The example includes a talk requirement for Candidate routes 2 and 3. Does it apply to DSc applicants too?</p>
@@ -34,10 +34,11 @@ section{border-top:1px solid #cdd8d0;padding:42px 0}.steps{display:grid;grid-tem
 <article><small>03 / Review</small><h3>Inspect the correction</h3><p>OpenAI reviews the proofs. Compare the suggested answer with its sources, then save the Prolog program or the full JSON audit.</p></article>
 </div></section>
 <section id="install"><h2>Run your first check</h2><ol>
-<li>Install <a href="https://www.python.org/downloads/">Python</a> and <a href="https://www.swi-prolog.org/download/stable">SWI-Prolog</a>. Download and extract the plugin ZIP.</li>
-<li>On Windows run <code>Start.cmd</code>. On macOS or Linux run <code>python3 server.py</code>. Press Enter for offline mode or enter your OpenAI API key for live checks.</li>
-<li>Open <code>chrome://extensions</code> or <code>edge://extensions</code>. Enable Developer mode, choose Load unpacked and select the <code>extension</code> folder.</li>
-<li>Select text on a webpage, click the plugin and enter the local pairing code from the terminal. Choose <strong>Offline demo</strong> for the fixture or <strong>Validate</strong> for live source retrieval. Keep the local service running.</li></ol>
+<li>Download and unzip the hosted plugin. Request a personal validator token from your administrator.</li>
+<li>Open <code>chrome://extensions</code> or <code>edge://extensions</code>. Enable Developer mode, select Load unpacked and choose the folder containing manifest.json.</li>
+<li>Select a question or answer and click the extension. Review both fields and candidate links. If needed, right-click the question and answer separately to pair them.</li>
+<li>Enter your token. Choose <strong>Server demo</strong> for the HSE example or <strong>Validate</strong> for a live check through Knowledge Trail.</li></ol>
+<p><a href="ValidLLP4LLM_Plugin.zip" download>Download the local edition (1.1.0)</a> · <a href="https://github.com/bgalitsky/LLM-logical-validation-plugin/blob/main/hosted/DEPLOY.md">Server installation and restart guide</a></p>
 <p>Live checks use GPT-6.2 Sol by default. Automatic retrieval can contact HSE or send candidate links to OpenAI for a web search. Live checks send the question, answer and evidence to OpenAI, followed by the audit for review. Remove sensitive information first. Check the translation of each source before relying on a proof.</p>
 <a href="hse.pl" download>Download the standalone HSE proof ↓</a></section></main>
 <footer><span>ValidLLP4LLM · Boris Galitsky</span><a href="https://github.com/bgalitsky/LLM-logical-validation-plugin#readme">Source and documentation ↗</a></footer>
