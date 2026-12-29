@@ -1,0 +1,10 @@
+{
+  "name": "logical-validation",
+  "version": "1.0.0",
+  "description": "Audit an answer against evidence with labeled logic rules and a proof in SWI-Prolog, then suggest corrections.",
+  "author": {
+    "name": "Boris Galitsky",
+    "url": "https://github.com/bgalitsky/LLM-logical-validation-plugin"
+  },
+  "license": "MIT"
+}
